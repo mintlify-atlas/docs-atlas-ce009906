@@ -1,0 +1,46 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "Sumo Oracle",
+  "projectDescription": "An R-based machine learning tool that predicts sumo match outcomes using Bayesian GLM and neural network models trained on wrestler attributes.",
+  "theme": "palm",
+  "primaryColor": "#C0392B",
+  "lightColor": "#E74C3C",
+  "darkColor": "#922B21",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["introduction", "quickstart"]
+      },
+      {
+        "group": "Concepts",
+        "pages": ["concepts/data", "concepts/models", "concepts/evaluation"]
+      },
+      {
+        "group": "Guides",
+        "pages": ["guides/training", "guides/prediction", "guides/customizing"]
+      },
+      {
+        "group": "Reference",
+        "pages": ["reference/functions", "reference/dataset-format"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Bayesian GLM (binomial logistic regression) with ~70% prediction accuracy",
+    "Neural network model using the neuralnet R package",
+    "CSV-based dataset with wrestler attributes: weight, age, height, and win history",
+    "Train/test splitting with configurable ratio for model evaluation",
+    "Confusion matrix evaluation via the caret package",
+    "Side-by-side comparison of GLM and NN predictions"
+  ],
+  "publicApiSurface": [
+    "sumo.read(csv) — load and preprocess sumo match CSV data",
+    "data.split(data, ratio) — split data into train/test sets",
+    "normalize(x) — min-max normalize a numeric vector",
+    "glm(result ~ ., history, family = 'binomial') — fit logistic regression model",
+    "neuralnet(result ~ ., history, hidden = 8) — fit neural network model",
+    "predict.glm(bin, undecided) — generate GLM predictions",
+    "predict(nn, undecided) — generate neural network predictions"
+  ]
+}

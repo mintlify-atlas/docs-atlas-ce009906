@@ -1,80 +1,210 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Install the required R packages, set up the project, and run your first sumo match prediction."
 ---
 
-## Get started in three steps
+This guide walks you through everything you need to go from a fresh R installation to a working prediction. The whole process takes about five minutes.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- **R** 4.0 or later — download from [cran.r-project.org](https://cran.r-project.org)
+- **Git** (optional) — only needed if you want to clone the repository
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Note>
+  RStudio is not required, but it makes running `.R` and `.Rmd` files easier. You can run everything from the R console or a terminal.
+</Note>
 
-### Step 2: Deploy your changes
+<Steps>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Step title="Install the required packages">
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+Open an R console and install all five dependencies:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+```r install.packages
+install.packages(c("dplyr", "MASS", "neuralnet", "ggplot2", "caret"))
+```
 
-### Step 3: Go live
+| Package     | Purpose                                              |
+| ----------- | ---------------------------------------------------- |
+| `dplyr`     | Data wrangling and tibble construction               |
+| `MASS`      | Bayesian GLM support via `glm()` with `binomial`     |
+| `neuralnet` | Neural network training and prediction               |
+| `ggplot2`   | Plotting model diagnostics (used in `sumo.Rmd`)      |
+| `caret`     | Confusion matrix and accuracy evaluation             |
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+<Tip>
+  If you already have some of these packages installed, R will skip them automatically. Running the full `install.packages()` call is always safe.
+</Tip>
+
+</Step>
+
+<Step title="Download the project">
+
+Clone the repository or download the source directly.
+
+<CodeGroup>
+
+```bash git clone
+git clone https://github.com/samreeves/sumo.git
+cd sumo
+```
+
+```bash wget
+wget https://github.com/samreeves/sumo/archive/refs/heads/main.zip
+unzip main.zip
+cd sumo-main
+```
+
+</CodeGroup>
+
+The project contains three key files:
+
+- `pred_sumo.R` — the main prediction script
+- `sumo.Rmd` — the R Markdown notebook with testing and evaluation
+- `sumo.csv` — historical match data (135 matches)
+
+</Step>
+
+<Step title="Prepare sumo.csv">
+
+Open `sumo.csv` in any text editor. It contains one row per match with nine columns:
+
+```csv
+weight1,weight2,wins1,wins2,age1,age2,height1,height2,result
+401,379,6,5,35,31,190,184,1
+344,370,8,11,36,34,189,192,1
+351,245,3,2,22,27,189,169,0
+```
+
+Rows with a numeric `result` (`0` or `1`) are used as training data. To predict a new match, append a row with the eight wrestler attributes and leave `result` blank:
+
+```csv
+weight1,weight2,wins1,wins2,age1,age2,height1,height2,result
+350,370,4,7,28,30,182,185,
+```
+
+- `result = 1` means the **left** wrestler won
+- `result = 0` means the **right** wrestler won
+- `result` blank means this row will be **predicted**
+
+<Warning>
+  You must have at least one row with a blank `result`. If every row has a result, the script has no undecided matches to predict and will produce an error when calling `predict.glm()` or `predict()`.
+</Warning>
+
+</Step>
+
+<Step title="Run pred_sumo.R">
+
+From your terminal, run the script with `Rscript`:
+
+```bash
+Rscript pred_sumo.R
+```
+
+Or source it from an R console:
+
+```r
+source("pred_sumo.R")
+```
+
+<Note>
+  Make sure your working directory is set to the folder containing both `pred_sumo.R` and `sumo.csv`. The script loads the CSV with a relative path (`'sumo.csv'`).
+</Note>
+
+</Step>
+
+<Step title="Interpret the output">
+
+The script prints one prediction line per model, followed by the raw numeric score.
+
+**Both models predict the left wrestler wins:**
+
+```
+[1] "GLM says left."
+        1
+0.8473214
+[1] "NN says left."
+          [,1]
+[1,] 0.7341289
+```
+
+**Both models predict the right wrestler wins:**
+
+```
+[1] "GLM says right."
+         1
+-1.2038471
+[1] "NN says right."
+          [,1]
+[1,] 0.2847563
+```
+
+How to read the scores:
+
+- **GLM score:** a log-odds value. Positive → left wins. Negative → right wins. Larger absolute values indicate higher confidence.
+- **NN score:** a probability between 0 and 1. ≥ 0.5 → left wins. < 0.5 → right wins. Values close to 0.5 indicate low confidence.
+
+<Tip>
+  When the two models agree, the prediction is more trustworthy. When they disagree, rely on the GLM — it achieves approximately 70% accuracy vs. a lower rate for the neural network on this dataset.
+</Tip>
+
+</Step>
+
+</Steps>
+
+## Complete working example
+
+The full source of `pred_sumo.R`, exactly as it appears in the repository:
+
+```r pred_sumo.R
+library(dplyr)
+library(MASS)
+library(neuralnet)
+
+sumo.read <- function(csv) {
+  data <- tibble(read.csv(csv)) %>%
+    mutate_all(as.numeric) %>%
+    mutate(result = as.logical(result))
+  return(data)
+}
+
+data <- sumo.read('sumo.csv')
+history <- na.omit(data)
+undecided <- filter(data, is.na(result))
+
+nn <- neuralnet(result ~ ., history, hidden = 8)
+bin <- glm(result ~ ., history, family = 'binomial')
+
+bin.ans <- predict.glm(bin, undecided)
+nn.ans <- predict(nn, undecided)
+
+if (bin.ans > 0) {
+  print('GLM says left.')
+} else {print('GLM says right.')}
+bin.ans
+
+if (nn.ans >= 0.5) {
+  print('NN says left.')
+} else {print('NN says right.')}
+nn.ans
+```
+
+Walk through what each section does:
+
+1. **`sumo.read()`** — reads the CSV, coerces all columns to numeric, then casts `result` to logical so GLM receives a proper binary response variable.
+2. **`history`** — all rows where `result` is not `NA`; used to train both models.
+3. **`undecided`** — all rows where `result` is `NA`; the matches to predict.
+4. **`neuralnet(..., hidden = 8)`** — trains a single hidden-layer network with 8 units using the full feature set (`result ~ .`).
+5. **`glm(..., family = 'binomial')`** — fits a logistic regression model (Bayesian GLM) on the same data.
+6. **Prediction and thresholding** — GLM uses a sign check on the log-odds; the neural network uses a 0.5 probability threshold.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Data format" icon="table" href="/concepts/data">
+    Full CSV schema reference, NA handling rules, and tips for building your own dataset.
+  </Card>
+  <Card title="Models" icon="brain" href="/concepts/models">
+    How the GLM and neural network are configured, trained, and evaluated with confusion matrices.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

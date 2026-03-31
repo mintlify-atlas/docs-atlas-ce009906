@@ -1,97 +1,44 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Sumo Oracle"
+description: "Predict sumo match outcomes using Bayesian GLM and neural network models in R."
 ---
 
-## Setting up
+Sumo Oracle is an R-based machine learning tool that forecasts the outcome of sumo wrestling matches. By training on historical match data — wrestler weight, age, height, and win history — it applies two complementary models to make predictions: a Bayesian generalized linear model (GLM) and a neural network.
 
-Get your documentation site up and running in minutes.
+The GLM achieves approximately **70% prediction accuracy**, making it the stronger of the two models. Both models can be run side-by-side for comparison.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn what Sumo Oracle does and how the two models work together.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Set up your R environment and run your first prediction in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Concepts" icon="brain" href="/concepts/data">
+    Understand the data format, model architecture, and evaluation approach.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Reference" icon="code" href="/reference/functions">
+    Explore the full function reference for all helper utilities.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Prepare your data">
+    Provide a CSV file with wrestler attributes for each match: weight, age, height, and number of wins. Mark completed matches with a result (`0` or `1`), and leave `result` blank for matches you want to predict.
+  </Step>
+  <Step title="Train the models">
+    Sumo Oracle reads your CSV, separates historical matches from undecided ones, and fits both a logistic regression (GLM) and a neural network to the historical data.
+  </Step>
+  <Step title="Generate predictions">
+    Run `predict.glm()` and `predict()` against the undecided matches. Each model outputs a directional prediction: the wrestler on the left wins, or the wrestler on the right wins.
+  </Step>
+  <Step title="Evaluate accuracy">
+    Use the built-in train/test split and confusion matrix evaluation to measure how well each model performs on held-out data.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Tip>
+  The GLM model consistently outperforms the neural network on this dataset. Start with GLM predictions and use the neural network as a secondary signal.
+</Tip>
